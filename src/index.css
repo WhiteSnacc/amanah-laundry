@@ -1036,12 +1036,20 @@ label {
 }
 
 @media print {
-  .side,.top,.ph .btn {
-    display: none!important
+  .side, .top, .ov, .nl, .btn {
+    display: none !important;
   }
 
   .app {
-    display: block
+    display: block;
   }
 
+  .main {
+    margin: 0;
+  }
+
+  .page {
+    padding: 0;
+    max-width: none;
+  }
 }
