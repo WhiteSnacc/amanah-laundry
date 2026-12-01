@@ -1,4 +1,3 @@
-// Data dummy statis. Ganti dengan data dari API saat backend siap.
 export type Status = 'Diterima' | 'Diproses' | 'Siap Diambil' | 'Diambil' | 'Lunas'
 
 export interface Order {
