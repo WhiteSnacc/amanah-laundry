@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { ClipboardList, Plus, Search } from 'lucide-react'
 import type { Status } from '../data'
-import { DataTable, EmptyState, OrderModal, PageHeader, Pagination, SkeletonTable, orderCells } from '../components/ui'
+import { ConfirmDialog, DataTable, EmptyState, OrderModal, PageHeader, Pagination, SkeletonTable, orderCells } from '../components/ui'
 import { useStore } from '../store'
 import { tahap, useLoading } from '../utils'
 
@@ -17,6 +17,11 @@ export default function Pesanan() {
   const [cari, setCari] = useState(params.get('cari') ?? '')
   const [aktif, setAktif] = useState<'Semua' | Status>('Semua')
   const [hal, setHal] = useState(1)
+  const [konfirmasi, setKonfirmasi] = useState<{
+  id: string
+  status: Status
+  berikut: Status
+} | null>(null)
 
   const tampil = orders.filter(o =>
     (aktif === 'Semua' || o.status === aktif) &&
@@ -26,10 +31,12 @@ export default function Pesanan() {
   const baris = tampil.slice((halaman - 1) * UKURAN, halaman * UKURAN)
 
   function ubahStatus(id: string, status: Status) {
-    const berikut = tahap[tahap.indexOf(status) + 1]
-    ubahPesanan(id, { status: berikut })
-    toast(`${id} kini berstatus ${berikut}`)
-  }
+  const berikut = tahap[tahap.indexOf(status) + 1]
+
+  if (!berikut) return
+
+  setKonfirmasi({ id, status, berikut })
+}
 
   return (
     <>
@@ -73,6 +80,28 @@ export default function Pesanan() {
         </div>
       )}
       <OrderModal open={modal} onClose={() => setModal(false)} />
+        <ConfirmDialog
+  open={!!konfirmasi}
+  title="Konfirmasi perubahan status"
+  text={
+    <>
+      Status pesanan <b>{konfirmasi?.id}</b> akan diubah dari{' '}
+      <b>{konfirmasi?.status}</b> menjadi{' '}
+      <b>{konfirmasi?.berikut}</b>.
+      <br /><br />
+      Perubahan ini tidak dapat dimundurkan. Apakah Anda yakin?
+    </>
+  }
+  confirmLabel="Ya, ubah status"
+  onClose={() => setKonfirmasi(null)}
+  onConfirm={() => {
+    if (!konfirmasi) return
+
+    ubahPesanan(konfirmasi.id, { status: konfirmasi.berikut })
+    toast(`${konfirmasi.id} kini berstatus ${konfirmasi.berikut}`)
+    setKonfirmasi(null)
+  }}
+/>
     </>
   )
 }

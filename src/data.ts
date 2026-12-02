@@ -1,6 +1,7 @@
 import { rupiah } from './utils'
 
 export type Status = 'Diterima' | 'Diproses' | 'Siap Diambil' | 'Diambil' | 'Lunas'
+export type StatusPembayaran = 'Lunas' | 'Belum Bayar'
 
 export interface Order {
   id: string
@@ -14,6 +15,7 @@ export interface Order {
   estimasi?: string
   jadwal?: string
   catatan?: string
+  statusPembayaran?: StatusPembayaran
 }
 
 export interface Layanan {

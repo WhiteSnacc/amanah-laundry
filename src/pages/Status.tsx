@@ -12,11 +12,10 @@ export default function Status() {
   const { orders, profil } = useStore()
   const loading = useLoading()
   const milik = orders.filter(o => o.nama === profil.nama)
-  const [selectedId, setSelectedId] = useState<string>()
   const [cari, setCari] = useState('')
   const [filter, setFilter] = useState<'Semua' | StatusPesanan>('Semua')
 
-  const selected = milik.find(o => o.id === selectedId) ?? milik[0]
+  const selected = milik[0]
   const tampil = milik.filter(o =>
     (filter === 'Semua' || o.status === filter) &&
     `${o.id} ${o.layanan}`.toLowerCase().includes(cari.toLowerCase())
@@ -49,10 +48,11 @@ export default function Status() {
           <Badge s={selected.status} />
         </div>
         <Stepper current={current} done={done} />
+        <p style={{ marginTop: 12 }}><Link className="id" to={`/status/${selected.id}`}>Lihat detail pesanan</Link></p>
       </div>
       <div className="card">
         <h2 style={{ marginBottom: 4 }}>Riwayat pesanan</h2>
-        <p style={{ color: 'var(--mu)', marginBottom: 12 }}>Pilih nomor pesanan untuk melihat posisi cucian.</p>
+        <p style={{ color: 'var(--mu)', marginBottom: 12 }}>Pilih nomor pesanan untuk melihat detail, item, dan estimasi.</p>
         <div className="tools">
           <label className="in" style={{ margin: 0 }}>
             <Search />
@@ -68,7 +68,7 @@ export default function Status() {
           <DataTable
             heads={['No.', 'Layanan', 'Berat', 'Total', 'Status', 'Tanggal']}
             rows={tampil.map(o => [
-              <button className="lnk" onClick={() => setSelectedId(o.id)} aria-label={`Lihat posisi pesanan ${o.id}`}>{o.id}</button>,
+              <Link className="id" to={`/status/${o.id}`} aria-label={`Lihat detail pesanan ${o.id}`}>{o.id}</Link>,
               o.layanan, kg(o.berat), rupiah(o.total), <Badge s={o.status} />, o.tgl,
             ])}
             right={[3]}

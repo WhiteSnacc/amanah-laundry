@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Lock, Phone, User } from 'lucide-react'
-import { AuthLayout, Field } from '../components/ui'
+import { AuthLayout, Field, PasswordInput } from '../components/ui'
 import { hpValid } from '../utils'
 
 export default function Login() {
@@ -45,12 +45,25 @@ export default function Login() {
           )}
         </Field>
         <Field label="Kata sandi" icon={Lock} error={err.sandi}>
-          {a => <input {...a} type="password" autoComplete="current-password" value={sandi} onChange={e => { setSandi(e.target.value); setErr({ ...err, sandi: undefined }) }} />}
-        </Field>
+  {a => (
+    <PasswordInput
+      {...a}
+      autoComplete="current-password"
+      value={sandi}
+      onChange={e => {
+        setSandi(e.target.value)
+        setErr({ ...err, sandi: undefined })
+      }}
+    />
+  )}
+</Field>
         <p style={{ textAlign: 'right', margin: '-6px 0 14px' }}><Link className="id" to="/lupa-sandi">Lupa kata sandi?</Link></p>
         <button type="submit" className="btn pr" style={{ width: '100%', justifyContent: 'center', height: 42 }}>Masuk</button>
         <p style={{ textAlign: 'center', color: 'var(--mu)', fontSize: 12.5, marginTop: 16 }}>
           Data Anda hanya dapat diakses oleh karyawan dan pelanggan terdaftar.
+        </p>
+        <p style={{ textAlign: 'center', fontSize: 13.5, marginTop: 8 }}>
+          Belum punya akun? <Link className="id" to="/daftar">Daftar</Link>
         </p>
       </form>
     </AuthLayout>

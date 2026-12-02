@@ -1,14 +1,17 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Repeat, Search, UserPlus, Users } from 'lucide-react'
+import { Pencil, Plus, Repeat, Search, UserPlus, Users } from 'lucide-react'
 import { DataTable, EmptyState, PageHeader, SkeletonCards, SkeletonTable, StatCard } from '../components/ui'
+import { PelangganModal } from '../components/PelangganModal'
 import { useStore } from '../store'
+import type { Pelanggan as DataPelanggan } from '../data'
 import { inisial, rupiah, useLoading } from '../utils'
 
 export default function Pelanggan() {
   const { pelanggan, orders } = useStore()
   const loading = useLoading()
   const [cari, setCari] = useState('')
+  const [form, setForm] = useState<{ awal?: DataPelanggan } | null>(null)
 
   const data = pelanggan.map(c => {
     const milik = orders.filter(o => o.nama === c.nama)
@@ -18,7 +21,9 @@ export default function Pelanggan() {
 
   return (
     <>
-      <PageHeader title="Data pelanggan" sub="Daftar pelanggan terdaftar beserta jumlah pesanan dan total belanjanya." />
+      <PageHeader title="Data pelanggan" sub="Daftar pelanggan terdaftar beserta jumlah pesanan dan total belanjanya.">
+        <button className="btn pr" onClick={() => setForm({})}><Plus />Tambah pelanggan</button>
+      </PageHeader>
       {loading ? <><SkeletonCards n={3} /><SkeletonTable /></> : (
         <>
           <div className="g g3 mb">
@@ -39,11 +44,14 @@ export default function Pelanggan() {
               <DataTable
                 heads={['Pelanggan', 'Telepon', 'Bergabung', 'Pesanan', 'Total belanja', 'Aksi']}
                 rows={tampil.map(c => [
-                  <span className="who"><span className="av">{inisial(c.nama)}</span><b>{c.nama}</b></span>,
+                  <Link className="who" to={`/pelanggan/${encodeURIComponent(c.nama)}`} style={{ color: 'inherit', textDecoration: 'none' }}><span className="av">{inisial(c.nama)}</span><b>{c.nama}</b></Link>,
                   c.hp, c.bergabung, c.jumlah, rupiah(c.belanja),
-                  c.jumlah > 0
-                    ? <Link className="btn sm" to={`/pesanan?cari=${encodeURIComponent(c.nama)}`}>Lihat pesanan</Link>
-                    : <span style={{ color: 'var(--mu)' }}>Belum ada</span>,
+                  <span style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                    {c.jumlah > 0
+                      ? <Link className="btn sm" to={`/pesanan?cari=${encodeURIComponent(c.nama)}`}>Lihat pesanan</Link>
+                      : <span style={{ color: 'var(--mu)' }}>Belum ada</span>}
+                    <button className="btn sm" onClick={() => setForm({ awal: pelanggan.find(x => x.nama === c.nama) })} aria-label={`Ubah data ${c.nama}`}><Pencil />Ubah</button>
+                  </span>,
                 ])}
                 right={[3, 4]}
               />
@@ -51,6 +59,7 @@ export default function Pelanggan() {
           </div>
         </>
       )}
+      <PelangganModal open={form !== null} awal={form?.awal} onClose={() => setForm(null)} />
     </>
   )
 }
