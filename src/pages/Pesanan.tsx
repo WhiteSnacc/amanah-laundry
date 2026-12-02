@@ -1,43 +1,34 @@
 import { useState } from 'react'
-import { Plus, Search } from 'lucide-react'
-import { orders as dataAwal, type Order, type Status as StatusPesanan } from '../data'
-import { DataTable, OrderModal, PageHeader, orderCells, rupiah, type PesananBaru } from '../components/ui'
+import { useSearchParams } from 'react-router-dom'
+import { ClipboardList, Plus, Search } from 'lucide-react'
+import type { Status } from '../data'
+import { DataTable, EmptyState, OrderModal, PageHeader, Pagination, SkeletonTable, orderCells } from '../components/ui'
+import { useStore } from '../store'
+import { tahap, useLoading } from '../utils'
 
-const tahap: StatusPesanan[] = ['Diterima', 'Diproses', 'Siap Diambil', 'Diambil']
-const filter: ('Semua' | StatusPesanan)[] = ['Semua', ...tahap]
+const filter: ('Semua' | Status)[] = ['Semua', ...tahap]
+const UKURAN = 5
 
 export default function Pesanan() {
+  const { orders, ubahPesanan, toast } = useStore()
+  const [params] = useSearchParams()
+  const loading = useLoading()
   const [modal, setModal] = useState(false)
-  const [daftar, setDaftar] = useState(dataAwal)
-  const [cari, setCari] = useState('')
-  const [aktif, setAktif] = useState<'Semua' | StatusPesanan>('Semua')
+  const [cari, setCari] = useState(params.get('cari') ?? '')
+  const [aktif, setAktif] = useState<'Semua' | Status>('Semua')
+  const [hal, setHal] = useState(1)
 
-  const tampil = daftar.filter(o =>
+  const tampil = orders.filter(o =>
     (aktif === 'Semua' || o.status === aktif) &&
     `${o.id} ${o.nama}`.toLowerCase().includes(cari.toLowerCase())
   )
+  const halaman = Math.min(hal, Math.max(1, Math.ceil(tampil.length / UKURAN)))
+  const baris = tampil.slice((halaman - 1) * UKURAN, halaman * UKURAN)
 
-  function ubahStatus(id: string) {
-    setDaftar(daftar.map(o => {
-      if (o.id !== id) return o
-      const i = tahap.indexOf(o.status)
-      return i >= 0 && i < tahap.length - 1 ? { ...o, status: tahap[i + 1] } : o
-    }))
-  }
-
-  function tambah(p: PesananBaru) {
-    const terakhir = Math.max(0, ...daftar.map(o => parseInt(o.id.replace(/\D/g, ''), 10)))
-    const baru: Order = {
-      id: `AL-${String(terakhir + 1).padStart(4, '0')}`,
-      nama: p.nama,
-      layanan: p.layanan,
-      berat: `${String(p.berat).replace('.', ',')} kg`,
-      total: rupiah(p.total),
-      status: 'Diterima',
-      tgl: new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }),
-    }
-    setDaftar([baru, ...daftar])
-    setModal(false)
+  function ubahStatus(id: string, status: Status) {
+    const berikut = tahap[tahap.indexOf(status) + 1]
+    ubahPesanan(id, { status: berikut })
+    toast(`${id} kini berstatus ${berikut}`)
   }
 
   return (
@@ -48,34 +39,40 @@ export default function Pesanan() {
       <div className="tools">
         <label className="in" style={{ margin: 0 }}>
           <Search />
-          <input placeholder="Cari nama atau nomor nota" value={cari} onChange={e => setCari(e.target.value)} />
+          <input aria-label="Cari pesanan" placeholder="Cari nama atau nomor nota" value={cari} onChange={e => { setCari(e.target.value); setHal(1) }} />
         </label>
         {filter.map(f => (
-          <button key={f} className={`chip ${aktif === f ? 'on' : ''}`} onClick={() => setAktif(f)}>{f}</button>
+          <button key={f} className={`chip ${aktif === f ? 'on' : ''}`} aria-pressed={aktif === f} onClick={() => { setAktif(f); setHal(1) }}>{f}</button>
         ))}
       </div>
-      <div className="card" style={{ padding: 8 }}>
-        {tampil.length === 0 ? (
-          <p style={{ color: 'var(--mu)', padding: 16 }}>Tidak ada pesanan yang cocok.</p>
-        ) : (
-          <DataTable
-            heads={['No.', 'Pelanggan', 'Layanan', 'Berat', 'Total', 'Status', 'Masuk', '']}
-            rows={tampil.map(o => {
-              const i = tahap.indexOf(o.status)
-              const bisa = i >= 0 && i < tahap.length - 1
-              return [
-                ...orderCells(o),
-                o.tgl,
-                <button className="btn" style={{ padding: '5px 10px' }} disabled={!bisa} onClick={() => ubahStatus(o.id)}>
-                  {bisa ? 'Ubah status' : 'Selesai'}
-                </button>,
-              ]
-            })}
-            right={[4]}
-          />
-        )}
-      </div>
-      <OrderModal open={modal} onClose={() => setModal(false)} onSave={tambah} />
+      {loading ? <SkeletonTable /> : (
+        <div className="card" style={{ padding: 8 }}>
+          {orders.length === 0 ? (
+            <EmptyState icon={ClipboardList} title="Belum ada pesanan" text="Pesanan yang masuk akan muncul di sini. Catat pesanan pertama untuk memulai.">
+              <button className="btn pr" onClick={() => setModal(true)}><Plus />Buat pesanan pertama</button>
+            </EmptyState>
+          ) : tampil.length === 0 ? (
+            <EmptyState icon={Search} title="Tidak ada pesanan yang cocok" text="Coba kata kunci lain atau ubah filter status." />
+          ) : (
+            <>
+              <DataTable
+                heads={['No.', 'Pelanggan', 'Layanan', 'Berat', 'Total', 'Status', 'Masuk', 'Aksi']}
+                rows={baris.map(o => {
+                  const bisa = tahap.indexOf(o.status) >= 0 && tahap.indexOf(o.status) < tahap.length - 1
+                  return [
+                    ...orderCells(o),
+                    o.tgl,
+                    <button className="btn sm" disabled={!bisa} onClick={() => ubahStatus(o.id, o.status)}>{bisa ? 'Ubah status' : 'Selesai'}</button>,
+                  ]
+                })}
+                right={[4]}
+              />
+              <Pagination page={halaman} total={tampil.length} size={UKURAN} onChange={setHal} />
+            </>
+          )}
+        </div>
+      )}
+      <OrderModal open={modal} onClose={() => setModal(false)} />
     </>
   )
 }

@@ -1,22 +1,41 @@
 import { useState } from 'react'
-import { orders, type Status as StatusPesanan } from '../data'
-import { Badge, DataTable, PageHeader, Stepper } from '../components/ui'
+import { Link } from 'react-router-dom'
+import { PackageOpen, Search, ShoppingBag } from 'lucide-react'
+import type { Status as StatusPesanan } from '../data'
+import { Badge, DataTable, EmptyState, PageHeader, SkeletonTable, Stepper } from '../components/ui'
+import { useStore } from '../store'
+import { kg, posisiTahap, rupiah, tahap, useLoading } from '../utils'
 
-const tahap: StatusPesanan[] = ['Diterima', 'Diproses', 'Siap Diambil', 'Diambil']
 const pilihan: ('Semua' | StatusPesanan)[] = ['Semua', ...tahap]
 
 export default function Status() {
-  const [selectedId, setSelectedId] = useState(orders[0].id)
+  const { orders, profil } = useStore()
+  const loading = useLoading()
+  const milik = orders.filter(o => o.nama === profil.nama)
+  const [selectedId, setSelectedId] = useState<string>()
   const [cari, setCari] = useState('')
   const [filter, setFilter] = useState<'Semua' | StatusPesanan>('Semua')
 
-  const selected = orders.find(o => o.id === selectedId) ?? orders[0]
-  const idx = tahap.indexOf(selected.status)
-
-  const tampil = orders.filter(o =>
+  const selected = milik.find(o => o.id === selectedId) ?? milik[0]
+  const tampil = milik.filter(o =>
     (filter === 'Semua' || o.status === filter) &&
     `${o.id} ${o.layanan}`.toLowerCase().includes(cari.toLowerCase())
   )
+
+  if (loading) return <><PageHeader title="Status dan riwayat" sub="Memuat data…" /><SkeletonTable rows={6} /></>
+  if (!selected) {
+    return (
+      <>
+        <PageHeader title="Status dan riwayat" sub="Pantau cucian Anda dari diterima sampai diambil." />
+        <div className="card">
+          <EmptyState icon={PackageOpen} title="Belum ada pesanan" text="Pesanan Anda akan muncul di sini, lengkap dengan posisi cucian.">
+            <Link className="btn pr" to="/buat-pesanan"><ShoppingBag />Buat pesanan pertama</Link>
+          </EmptyState>
+        </div>
+      </>
+    )
+  }
+  const { current, done } = posisiTahap(selected.status)
 
   return (
     <>
@@ -25,39 +44,32 @@ export default function Status() {
         <div className="ch">
           <div>
             <h2>{selected.id} · {selected.layanan}</h2>
-            <small>Masuk {selected.tgl} · {selected.berat}</small>
+            <small>Masuk {selected.tgl} · {kg(selected.berat)}</small>
           </div>
           <Badge s={selected.status} />
         </div>
-        <Stepper current={Math.max(idx, 0)} />
+        <Stepper current={current} done={done} />
       </div>
       <div className="card">
-        <h2 style={{ marginBottom: 8 }}>Riwayat pesanan</h2>
-        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 12 }}>
-          <input
-            placeholder="Cari nomor atau layanan..."
-            value={cari}
-            onChange={e => setCari(e.target.value)}
-            style={{ padding: '8px 12px', borderRadius: 8, border: '1px solid #ddd' }}
-          />
+        <h2 style={{ marginBottom: 4 }}>Riwayat pesanan</h2>
+        <p style={{ color: 'var(--mu)', marginBottom: 12 }}>Pilih nomor pesanan untuk melihat posisi cucian.</p>
+        <div className="tools">
+          <label className="in" style={{ margin: 0 }}>
+            <Search />
+            <input aria-label="Cari pesanan" placeholder="Cari nomor atau layanan" value={cari} onChange={e => setCari(e.target.value)} />
+          </label>
           {pilihan.map(p => (
-            <button key={p} className={`btn ${filter === p ? 'pr' : ''}`} onClick={() => setFilter(p)}>
-              {p}
-            </button>
+            <button key={p} className={`chip ${filter === p ? 'on' : ''}`} aria-pressed={filter === p} onClick={() => setFilter(p)}>{p}</button>
           ))}
         </div>
         {tampil.length === 0 ? (
-          <p style={{ color: 'var(--mu)' }}>Tidak ada pesanan yang cocok.</p>
+          <EmptyState icon={Search} title="Tidak ada pesanan yang cocok" text="Coba kata kunci lain atau ubah filter status." />
         ) : (
           <DataTable
             heads={['No.', 'Layanan', 'Berat', 'Total', 'Status', 'Tanggal']}
             rows={tampil.map(o => [
-              <span className="id" style={{ cursor: 'pointer' }} onClick={() => setSelectedId(o.id)}>{o.id}</span>,
-              o.layanan,
-              o.berat,
-              o.total,
-              <Badge s={o.status} />,
-              o.tgl,
+              <button className="lnk" onClick={() => setSelectedId(o.id)} aria-label={`Lihat posisi pesanan ${o.id}`}>{o.id}</button>,
+              o.layanan, kg(o.berat), rupiah(o.total), <Badge s={o.status} />, o.tgl,
             ])}
             right={[3]}
           />

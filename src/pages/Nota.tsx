@@ -1,11 +1,29 @@
 import { useState } from 'react'
-import { Download, Printer } from 'lucide-react'
-import { orders } from '../data'
-import { Badge, DataTable, Logo, PageHeader } from '../components/ui'
+import { Link, useSearchParams } from 'react-router-dom'
+import { Download, Printer, Receipt, ShoppingBag } from 'lucide-react'
+import { Badge, DataTable, EmptyState, Logo, PageHeader } from '../components/ui'
+import { useStore } from '../store'
+import { kg, rupiah } from '../utils'
 
 export default function Nota({ own = false }: { own?: boolean }) {
-  const [selectedId, setSelectedId] = useState(orders[0].id)
-  const selected = orders.find(o => o.id === selectedId) ?? orders[0]
+  const { orders, profil } = useStore()
+  const [params] = useSearchParams()
+  const daftar = (own ? orders.filter(o => o.nama === profil.nama) : orders).slice(0, 5)
+  const [selectedId, setSelectedId] = useState(params.get('id') ?? daftar[0]?.id)
+  const selected = orders.find(o => o.id === selectedId && (!own || o.nama === profil.nama)) ?? daftar[0]
+
+  if (!selected) {
+    return (
+      <>
+        <PageHeader title="Nota pelanggan" sub="Nota digital pesanan Anda, bisa dibuka kapan saja." />
+        <div className="card">
+          <EmptyState icon={Receipt} title="Belum ada nota" text="Nota dibuat otomatis setelah Anda membuat pesanan.">
+            {own && <Link className="btn pr" to="/buat-pesanan"><ShoppingBag />Buat pesanan pertama</Link>}
+          </EmptyState>
+        </div>
+      </>
+    )
+  }
 
   return (
     <>
@@ -13,18 +31,13 @@ export default function Nota({ own = false }: { own?: boolean }) {
         <button className="btn" onClick={() => window.print()}><Download />Unduh PDF</button>
         <button className="btn pr" onClick={() => window.print()}><Printer />Cetak nota</button>
       </PageHeader>
-      <div className="g" style={{ gridTemplateColumns: 'minmax(0,1fr) minmax(0,1.4fr)', alignItems: 'start' }}>
+      <div className="g gn">
         <div className="nl">
-          {orders.slice(0, 5).map((o) => (
-            <div
-              key={o.id}
-              className={`ni ${o.id === selectedId ? 'on' : ''}`}
-              onClick={() => setSelectedId(o.id)}
-              style={{ cursor: 'pointer' }}
-            >
+          {daftar.map((o) => (
+            <button key={o.id} className={`ni ${o.id === selected.id ? 'on' : ''}`} aria-pressed={o.id === selected.id} onClick={() => setSelectedId(o.id)}>
               <div><b>{o.id}</b><small>{own ? o.layanan : o.nama} · {o.tgl}</small></div>
-              <b>{o.total}</b>
-            </div>
+              <b>{rupiah(o.total)}</b>
+            </button>
           ))}
         </div>
         <div className="card nota">
@@ -38,14 +51,10 @@ export default function Nota({ own = false }: { own?: boolean }) {
             <div className="nr"><span>Pelanggan</span>{selected.nama}</div>
             <div className="nr"><span>Status pesanan</span><Badge s={selected.status} /></div>
           </div>
-          <DataTable
-            heads={['Layanan', 'Berat', 'Harga']}
-            rows={[[selected.layanan, selected.berat, selected.total]]}
-            right={[2]}
-          />
+          <DataTable compact heads={['Layanan', 'Berat', 'Harga']} rows={[[selected.layanan, kg(selected.berat), rupiah(selected.total)]]} right={[2]} />
           <div className="tot">
-            <div className="nr"><span>Subtotal</span>{selected.total}</div>
-            <div className="nr"><b>Total</b><b>{selected.total}</b></div>
+            <div className="nr"><span>Subtotal</span>{rupiah(selected.total)}</div>
+            <div className="nr"><b>Total</b><b>{rupiah(selected.total)}</b></div>
           </div>
           <p style={{ textAlign: 'center', color: 'var(--mu)', fontSize: 12.5, marginTop: 18 }}>
             Terima kasih telah mempercayakan cucian Anda kepada kami.<br />Instagram @amanah.londry
