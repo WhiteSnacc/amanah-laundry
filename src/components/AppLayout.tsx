@@ -1,8 +1,10 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { NavLink, Outlet } from 'react-router-dom'
-import { History, Home, LayoutDashboard, LogOut, Menu, Receipt, Shirt, Wallet } from 'lucide-react'
+import { FileText, History, Home, LayoutDashboard, LogOut, Menu, Receipt, Shirt, ShoppingBag, Tag, User, Users, Wallet } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { Logo } from './ui'
+import { useStore } from '../store'
+import { inisial } from '../utils'
 
 type Role = 'k' | 'p' // k = karyawan, p = pelanggan
 
@@ -10,28 +12,40 @@ const nav: Record<Role, { to: string; label: string; icon: LucideIcon }[]> = {
   k: [
     { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
     { to: '/pesanan', label: 'Pesanan', icon: Shirt },
+    { to: '/layanan', label: 'Layanan dan harga', icon: Tag },
+    { to: '/pelanggan', label: 'Pelanggan', icon: Users },
     { to: '/keuangan', label: 'Keuangan', icon: Wallet },
+    { to: '/laporan', label: 'Laporan', icon: FileText },
     { to: '/nota', label: 'Nota', icon: Receipt },
   ],
   p: [
     { to: '/beranda', label: 'Beranda', icon: Home },
+    { to: '/buat-pesanan', label: 'Buat pesanan', icon: ShoppingBag },
     { to: '/status', label: 'Status dan riwayat', icon: History },
+    { to: '/daftar-layanan', label: 'Layanan dan harga', icon: Tag },
     { to: '/nota-saya', label: 'Nota', icon: Receipt },
+    { to: '/profil', label: 'Profil', icon: User },
   ],
-}
-const user: Record<Role, string[]> = {
-  k: ['AD', 'Akhmad Danil', 'Pengelola'],
-  p: ['SR', 'Siti Rahma', 'Pelanggan'],
 }
 
 export default function AppLayout({ role }: { role: Role }) {
   const [open, setOpen] = useState(false)
-  const [ini, nama, peran] = user[role]
+  const { profil } = useStore()
+  const nama = role === 'k' ? 'Akhmad Danil' : profil.nama
+  const peran = role === 'k' ? 'Pengelola' : 'Pelanggan'
+
+  useEffect(() => {
+    if (!open) return
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [open])
+
   return (
     <div className="app">
       <aside className={`side ${open ? 'on' : ''}`}>
         <div className="brand"><Logo /><div><b>AMANAH</b><small>Laundry</small></div></div>
-        <nav>
+        <nav aria-label="Menu utama">
           {nav[role].map((n) => (
             <NavLink key={n.to} to={n.to} className={({ isActive }) => (isActive ? 'on' : '')} onClick={() => setOpen(false)}>
               <n.icon />{n.label}
@@ -39,7 +53,7 @@ export default function AppLayout({ role }: { role: Role }) {
           ))}
         </nav>
         <div className="me">
-          <span className="av">{ini}</span>
+          <span className="av">{inisial(nama)}</span>
           <div><b>{nama}</b><small>{peran}</small></div>
           <NavLink to="/masuk" aria-label="Keluar" title="Keluar"><LogOut /></NavLink>
         </div>
@@ -47,7 +61,7 @@ export default function AppLayout({ role }: { role: Role }) {
       <div className={`ov ${open ? 'on' : ''}`} onClick={() => setOpen(false)} />
       <div className="main">
         <div className="top">
-          <button className="ib" onClick={() => setOpen(true)} aria-label="Menu"><Menu /></button>
+          <button className="ib" onClick={() => setOpen(true)} aria-label="Menu" aria-expanded={open}><Menu /></button>
           <b>AMANAH Laundry</b>
         </div>
         <main className="page"><Outlet /></main>
