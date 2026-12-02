@@ -14,6 +14,7 @@ export default function DetailPesanan() {
   const loading = useLoading()
   const [draft, setDraft] = useState<string>()
   const [hapus, setHapus] = useState(false)
+  const [konfirmasiStatus, setKonfirmasiStatus] = useState(false)
 
   const o = orders.find(x => x.id === id)
   if (loading) return <><PageHeader title="Detail pesanan" sub="Memuat data…" /><SkeletonTable rows={6} /></>
@@ -50,9 +51,12 @@ export default function DetailPesanan() {
             <Stepper current={current} done={done} />
             {berikut && (
               <div className="acts" style={{ justifyContent: 'flex-start' }}>
-                <button className="btn pr" onClick={() => { ubahPesanan(o.id, { status: berikut }); toast(`${o.id} kini berstatus ${berikut}`) }}>
-                  Ubah ke “{berikut}”
-                </button>
+                <button
+  className="btn pr"
+  onClick={() => setKonfirmasiStatus(true)}
+>
+  Ubah ke “{berikut}”
+</button>
               </div>
             )}
           </div>
@@ -100,6 +104,28 @@ export default function DetailPesanan() {
           </div>
         </div>
       </div>
+      
+      <ConfirmDialog
+  open={konfirmasiStatus}
+  title="Konfirmasi perubahan status"
+  text={
+    <>
+      Status pesanan <b>{o.id}</b> akan diubah dari{' '}
+      <b>{o.status}</b> menjadi <b>{berikut}</b>.
+      <br /><br />
+      Perubahan ini tidak dapat dimundurkan. Apakah Anda yakin?
+    </>
+  }
+  confirmLabel="Ya, ubah status"
+  onClose={() => setKonfirmasiStatus(false)}
+  onConfirm={() => {
+    if (!berikut) return
+
+    ubahPesanan(o.id, { status: berikut })
+    toast(`${o.id} kini berstatus ${berikut}`)
+    setKonfirmasiStatus(false)
+  }}
+/>
 
       <ConfirmDialog
         open={hapus}

@@ -1,10 +1,10 @@
 /* eslint-disable react-refresh/only-export-components */
-import { useEffect, useId, useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from 'react'
+import { useEffect, useId, useRef, useState, type ChangeEvent, type FormEvent, type InputHTMLAttributes, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { Check, ChevronLeft, ChevronRight, CircleAlert, HandHelping, Inbox, PackageCheck, WashingMachine, X } from 'lucide-react'
+import { Check, ChevronLeft, ChevronRight, CircleAlert, Eye, EyeOff, HandHelping, Inbox, PackageCheck, WashingMachine, X } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import logo from '../assets/logo.png'
-import type { Order, Status } from '../data'
+import type { Order, Status, StatusPembayaran } from '../data'
 import { useStore } from '../store'
 import { desimal, hariIni, hitungTotal, hpValid, kg, rupiah, satuanLabel, tglIndo } from '../utils'
 
@@ -12,8 +12,17 @@ export const Logo = () => (
   <span className="logo"><img src={logo} alt="Logo AMANAH Laundry" /></span>
 )
 
-const tone: Record<Status, string> = { Diterima: '', Diproses: 'pr', 'Siap Diambil': 'ok', Diambil: 'mu', Lunas: 'ok' }
-export const Badge = ({ s }: { s: Status }) => <span className={`bd ${tone[s]}`}>{s}</span>
+const tone: Record<Status | StatusPembayaran, string> = {
+  Diterima: '',
+  Diproses: 'pr',
+  'Siap Diambil': 'ok',
+  Diambil: 'mu',
+  Lunas: 'ok',
+  'Belum Bayar': 'pr',
+}
+export const Badge = ({ s }: { s: Status | StatusPembayaran }) => (
+  <span className={`bd ${tone[s]}`}>{s}</span>
+)
 
 export const PageHeader = ({ title, sub, children }: { title: string; sub: string; children?: ReactNode }) => (
   <div className="ph">
@@ -156,6 +165,42 @@ export function Field({ label, error, hint, icon: Icon, area = false, children }
         {children({ id, 'aria-invalid': !!error, 'aria-describedby': error || hint ? did : undefined })}
       </div>
       {error ? <small id={did} className="er" role="alert"><CircleAlert />{error}</small> : hint && <small id={did} className="hn">{hint}</small>}
+    </div>
+  )
+}
+
+export function PasswordInput(props: InputHTMLAttributes<HTMLInputElement>) {
+  const [visible, setVisible] = useState(false)
+
+  return (
+    <div style={{ position: 'relative', width: '100%' }}>
+      <input
+        {...props}
+        type={visible ? 'text' : 'password'}
+        style={{ ...props.style, width: '100%', paddingRight: 44 }}
+      />
+
+      <button
+        type="button"
+        onClick={() => setVisible(!visible)}
+        aria-label={visible ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
+        title={visible ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
+        style={{
+          position: 'absolute',
+          right: 8,
+          top: '50%',
+          transform: 'translateY(-50%)',
+          border: 0,
+          background: 'transparent',
+          color: 'var(--mu)',
+          cursor: 'pointer',
+          padding: 6,
+          display: 'grid',
+          placeItems: 'center',
+        }}
+      >
+        {visible ? <EyeOff size={18} /> : <Eye size={18} />}
+      </button>
     </div>
   )
 }

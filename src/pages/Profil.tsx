@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Lock } from 'lucide-react'
 import type { Profil as TProfil } from '../data'
-import { Field, PageHeader } from '../components/ui'
+import { Field, PageHeader, PasswordInput } from '../components/ui'
 import { useStore } from '../store'
 import { emailValid, hpValid } from '../utils'
 
@@ -53,9 +53,38 @@ export default function Profil() {
         </form>
         <form className="card" onSubmit={simpanSandi} noValidate>
           <h2 style={{ marginBottom: 14 }}>Ubah kata sandi</h2>
-          <Field label="Kata sandi lama" icon={Lock} error={eS.lama}>{a => <input {...a} type="password" autoComplete="current-password" value={s.lama} onChange={e => ubahS('lama', e.target.value)} />}</Field>
-          <Field label="Kata sandi baru" icon={Lock} error={eS.baru} hint="Minimal 8 karakter.">{a => <input {...a} type="password" autoComplete="new-password" value={s.baru} onChange={e => ubahS('baru', e.target.value)} />}</Field>
-          <Field label="Ulangi kata sandi baru" icon={Lock} error={eS.ulang}>{a => <input {...a} type="password" autoComplete="new-password" value={s.ulang} onChange={e => ubahS('ulang', e.target.value)} />}</Field>
+          <Field label="Kata sandi lama" icon={Lock} error={eS.lama}>
+  {a => (
+    <PasswordInput
+      {...a}
+      autoComplete="current-password"
+      value={s.lama}
+      onChange={e => ubahS('lama', e.target.value)}
+    />
+  )}
+</Field>
+
+<Field label="Kata sandi baru" icon={Lock} error={eS.baru} hint="Minimal 8 karakter.">
+  {a => (
+    <PasswordInput
+      {...a}
+      autoComplete="new-password"
+      value={s.baru}
+      onChange={e => ubahS('baru', e.target.value)}
+    />
+  )}
+</Field>
+
+<Field label="Ulangi kata sandi baru" icon={Lock} error={eS.ulang}>
+  {a => (
+    <PasswordInput
+      {...a}
+      autoComplete="new-password"
+      value={s.ulang}
+      onChange={e => ubahS('ulang', e.target.value)}
+    />
+  )}
+</Field>
           <button type="submit" className="btn pr">Perbarui kata sandi</button>
         </form>
       </div>

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { NavLink, Outlet } from 'react-router-dom'
+import { NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { FileText, History, Home, LayoutDashboard, LogOut, Menu, Receipt, Shirt, ShoppingBag, Tag, User, Users, Wallet } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { Logo } from './ui'
@@ -30,6 +30,17 @@ const nav: Record<Role, { to: string; label: string; icon: LucideIcon }[]> = {
 
 export default function AppLayout({ role }: { role: Role }) {
   const [open, setOpen] = useState(false)
+  const navigate = useNavigate()
+
+function handleKeluar() {
+  const yakin = window.confirm(
+    'Apakah Anda yakin ingin keluar dari AMANAH Laundry?'
+  )
+
+  if (yakin) {
+    navigate('/masuk')
+  }
+}
   const { profil } = useStore()
   const nama = role === 'k' ? 'Akhmad Danil' : profil.nama
   const peran = role === 'k' ? 'Pengelola' : 'Pelanggan'
@@ -55,7 +66,15 @@ export default function AppLayout({ role }: { role: Role }) {
         <div className="me">
           <span className="av">{inisial(nama)}</span>
           <div><b>{nama}</b><small>{peran}</small></div>
-          <NavLink to="/masuk" aria-label="Keluar" title="Keluar"><LogOut /></NavLink>
+          <button
+  type="button"
+  onClick={handleKeluar}
+  aria-label="Keluar"
+  title="Keluar"
+  className="logout-btn"
+>
+  <LogOut />
+</button>
         </div>
       </aside>
       <div className={`ov ${open ? 'on' : ''}`} onClick={() => setOpen(false)} />

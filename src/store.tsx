@@ -18,6 +18,7 @@ interface Store {
   simpanLayanan: (l: Omit<Layanan, 'id'> & { id?: string }) => void
   hapusLayanan: (id: string) => void
   simpanProfil: (p: Profil) => void
+  simpanPelanggan: (lama: string | null, p: Pelanggan) => void // lama = null untuk pelanggan baru
   toast: (msg: string, tone?: Tone) => void
 }
 
@@ -79,9 +80,16 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setPelanggan(cs => cs.map(c => (c.nama === lama ? { ...c, nama: baru.nama, hp: baru.hp, alamat: baru.alamat || c.alamat } : c)))
   }
 
+  const simpanPelanggan: Store['simpanPelanggan'] = (lama, baru) => {
+    if (lama === null) return setPelanggan(cs => [...cs, baru])
+    setPelanggan(cs => cs.map(c => (c.nama === lama ? baru : c)))
+    setOrders(os => os.map(o => (o.nama === lama ? { ...o, nama: baru.nama, hp: baru.hp } : o)))
+    if (profil.nama === lama) setProfil(p => ({ ...p, nama: baru.nama, hp: baru.hp !== '-' ? baru.hp : p.hp, alamat: baru.alamat !== '-' ? baru.alamat : p.alamat }))
+  }
+
   const value: Store = {
     orders, layanan, pelanggan, profil, toast,
-    tambahPesanan, simpanLayanan, simpanProfil,
+    tambahPesanan, simpanLayanan, simpanProfil, simpanPelanggan,
     ubahPesanan: (id, patch) => setOrders(os => os.map(o => (o.id === id ? { ...o, ...patch } : o))),
     hapusPesanan: id => setOrders(os => os.filter(o => o.id !== id)),
     hapusLayanan: id => setLayanan(list => list.filter(x => x.id !== id)),

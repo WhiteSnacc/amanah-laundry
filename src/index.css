@@ -1141,3 +1141,20 @@ button.ni{width:100%;text-align:left}
 }
 
 .fb h1,.fb>p:first-of-type{text-align:center}
+
+.logout-btn {
+  background: transparent;
+  border: none;
+  color: inherit;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  border-radius: 8px;
+}
+
+.logout-btn:hover {
+  background: rgba(128, 0, 40, 0.1);
+  color: var(--p);
+}
