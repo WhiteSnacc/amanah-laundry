@@ -4,12 +4,11 @@ import { Logo } from '../components/ui'
 import { useStore } from '../store'
 import { rupiah, satuanLabel } from '../utils'
 
-/* GANTI dengan data asli AMANAH Laundry. */
 const INFO = {
-  alamat: 'Jl. Contoh No. 1, Medan, Sumatera Utara',
-  telepon: '0812 3456 7890',
-  whatsapp: '6281234567890', // format internasional tanpa + dan spasi
-  email: 'halo@amanahlaundry.id',
+  alamat: 'Jl. Beringin Ps. VII Gg. Enggang, Hutan, Kec. Percut Sei Tuan, Kabupaten Deli Serdang, Sumatera Utara 20371',
+  telepon: '+62 813-7632-4994',
+  whatsapp: '6281376324994',
+  maps: 'https://maps.app.goo.gl/UnGMhw1mRcsuFZy36?g_st=ic',
   jamBuka: '08.00–21.30 WIB',
 }
 
@@ -21,7 +20,6 @@ const ikon = { width: 20, height: 20, color: 'var(--p)', flex: 'none' } as const
 
 export default function Depan() {
   const { layanan } = useStore()
-  const maps = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(INFO.alamat)}`
 
   return (
     <div>
@@ -81,12 +79,11 @@ export default function Depan() {
           <div className="card">
             <div style={{ display: 'flex', gap: 10, alignItems: 'center', marginBottom: 8 }}><MapPin style={ikon} /><h2>Lokasi</h2></div>
             <p>{INFO.alamat}</p>
-            <p style={{ marginTop: 8 }}><a className="id" href={maps} target="_blank" rel="noreferrer">Buka di Google Maps</a></p>
+            <p style={{ marginTop: 8 }}><a className="id" href={INFO.maps} target="_blank" rel="noreferrer">Buka di Google Maps</a></p>
           </div>
           <div className="card">
             <div style={{ display: 'flex', gap: 10, alignItems: 'center', marginBottom: 8 }}><Phone style={ikon} /><h2>Kontak</h2></div>
             <p><a className="id" href={`tel:+${INFO.whatsapp}`}>{INFO.telepon}</a></p>
-            <p><a className="id" href={`mailto:${INFO.email}`}>{INFO.email}</a></p>
             <p style={{ marginTop: 10 }}>
               <a className="btn pr" href={`https://wa.me/${INFO.whatsapp}`} target="_blank" rel="noreferrer"><MessageCircle />Chat WhatsApp</a>
             </p>
@@ -95,7 +92,7 @@ export default function Depan() {
       </section>
 
       <footer style={{ borderTop: '1px solid var(--ln)', padding: '20px 0', textAlign: 'center', color: 'var(--mu)', fontSize: 12.5 }}>
-        © 2026 AMANAH Laundry · <Link className="id" to="/masuk">Masuk karyawan</Link>
+        © 2026 AMANAH Laundry
       </footer>
     </div>
   )
