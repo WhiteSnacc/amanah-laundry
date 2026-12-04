@@ -5,17 +5,18 @@ import type { LucideIcon } from 'lucide-react'
 import { Logo } from './ui'
 import { useStore } from '../store'
 import { inisial } from '../utils'
+import { getSession, logoutAkun } from '../services/authService'
 
-type Role = 'k' | 'p' // k = karyawan, p = pelanggan
+type Role = 'k' | 'p' // k = karyawan/admin, p = pelanggan
 
-const nav: Record<Role, { to: string; label: string; icon: LucideIcon }[]> = {
+const nav: Record<Role, { to: string; label: string; icon: LucideIcon; adminOnly?: boolean }[]> = {
   k: [
     { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
     { to: '/pesanan', label: 'Pesanan', icon: Shirt },
     { to: '/layanan', label: 'Layanan dan harga', icon: Tag },
     { to: '/pelanggan', label: 'Pelanggan', icon: Users },
-    { to: '/keuangan', label: 'Keuangan', icon: Wallet },
-    { to: '/laporan', label: 'Laporan', icon: FileText },
+    { to: '/keuangan', label: 'Keuangan', icon: Wallet, adminOnly: true },
+    { to: '/laporan', label: 'Laporan', icon: FileText, adminOnly: true },
     { to: '/nota', label: 'Nota', icon: Receipt },
   ],
   p: [
@@ -31,19 +32,32 @@ const nav: Record<Role, { to: string; label: string; icon: LucideIcon }[]> = {
 export default function AppLayout({ role }: { role: Role }) {
   const [open, setOpen] = useState(false)
   const navigate = useNavigate()
+  const session = getSession()
 
-function handleKeluar() {
-  const yakin = window.confirm(
-    'Apakah Anda yakin ingin keluar dari AMANAH Laundry?'
-  )
-
-  if (yakin) {
-    navigate('/masuk')
+  async function handleKeluar() {
+    const yakin = window.confirm('Apakah Anda yakin ingin keluar dari AMANAH Laundry?')
+    if (yakin) {
+      await logoutAkun()
+      navigate('/masuk')
+    }
   }
-}
+
   const { profil } = useStore()
-  const nama = role === 'k' ? 'Akhmad Danil' : profil.nama
-  const peran = role === 'k' ? 'Pengelola' : 'Pelanggan'
+  const nama = session?.nama || (role === 'k' ? 'Akhmad Danil' : profil.nama)
+  const peran =
+    session?.role === 'admin'
+      ? 'Admin'
+      : session?.role === 'karyawan'
+        ? 'Karyawan'
+        : role === 'k'
+          ? 'Pengelola'
+          : 'Pelanggan'
+
+  // Filter menu: karyawan biasa tidak melihat menu khusus adminOnly (Keuangan & Laporan)
+  const menuTampil = nav[role].filter(item => {
+    if (item.adminOnly && session?.role !== 'admin') return false
+    return true
+  })
 
   useEffect(() => {
     if (!open) return
@@ -57,7 +71,7 @@ function handleKeluar() {
       <aside className={`side ${open ? 'on' : ''}`}>
         <div className="brand"><Logo /><div><b>AMANAH</b><small>Laundry</small></div></div>
         <nav aria-label="Menu utama">
-          {nav[role].map((n) => (
+          {menuTampil.map((n) => (
             <NavLink key={n.to} to={n.to} className={({ isActive }) => (isActive ? 'on' : '')} onClick={() => setOpen(false)}>
               <n.icon />{n.label}
             </NavLink>
@@ -67,14 +81,14 @@ function handleKeluar() {
           <span className="av">{inisial(nama)}</span>
           <div><b>{nama}</b><small>{peran}</small></div>
           <button
-  type="button"
-  onClick={handleKeluar}
-  aria-label="Keluar"
-  title="Keluar"
-  className="logout-btn"
->
-  <LogOut />
-</button>
+            type="button"
+            onClick={handleKeluar}
+            aria-label="Keluar"
+            title="Keluar"
+            className="logout-btn"
+          >
+            <LogOut />
+          </button>
         </div>
       </aside>
       <div className={`ov ${open ? 'on' : ''}`} onClick={() => setOpen(false)} />
