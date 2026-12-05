@@ -22,13 +22,28 @@ export default function LayananPelanggan() {
       {loading ? <SkeletonCards n={3} /> : layanan.length === 0 ? (
         <div className="card"><EmptyState icon={Shirt} title="Layanan belum tersedia" text="Daftar layanan sedang diperbarui. Silakan cek lagi nanti." /></div>
       ) : (
-        <div className="g gc mb">
+        <div className="g mb" style={{
+          gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))',
+          gridAutoRows: '1fr',
+          gap: 16
+        }}>
           {layanan.map(l => {
             const Ikon = ikon[l.id] ?? Shirt
             return (
-              <div className="card svc" key={l.id}>
+              <div className="card svc" key={l.id} style={{
+                display: 'flex',
+                flexDirection: 'column',
+                padding: 20,
+                height: '100%'
+              }}>
                 <span className="ik"><Ikon /></span>
-                <h2>{l.nama}</h2>
+                <h2 style={{
+                  fontSize: 15,
+                  minHeight: 44,
+                  lineHeight: 1.5
+                }}>
+                  {l.nama}
+                </h2>
                 <div className="sv">{rupiah(l.harga)}</div>
                 <div className="sd" style={{ marginBottom: 12 }}>{satuanLabel(l)}</div>
                 <span className="bd mu" style={{ alignSelf: 'flex-start', marginBottom: 16 }}>Selesai {estimasiLabel(l.jam)}</span>

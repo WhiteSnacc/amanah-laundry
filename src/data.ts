@@ -33,8 +33,13 @@ export interface BulanLaporan { kode: string; label: string; pendek: string; pem
 
 export const layananAwal: Layanan[] = [
   { id: 'cuci-saja', nama: 'Cuci Saja', satuan: 'paket', harga: 10000, jam: 24 },
+  { id: 'cuci-kering-lipat-reguler', nama: 'Cuci Kering Lipat Reguler', satuan: 'kg', harga: 6000, jam: 24 },
+  { id: 'kering-saja', nama: 'Kering Saja', satuan: 'paket', harga: 10000, jam: 24 },
+  { id: 'cuci-kering', nama: 'Cuci Kering', satuan: 'paket', harga: 20000, jam: 24 },
   { id: 'cuci-kering-lipat', nama: 'Cuci Kering Lipat', satuan: 'paket', harga: 25000, jam: 24 },
+  { id: 'cuci-kering-lipat-kg', nama: 'Cuci Kering Lipat Kiloan', satuan: 'kg', harga: 5000, jam: 24 },
   { id: 'cuci-setrika-express-6-jam', nama: 'Cuci Setrika Express 6 Jam', satuan: 'kg', harga: 15000, jam: 6 },
+  { id: 'cuci-setrika-2-hari', nama: 'Cuci Setrika 2 Hari', satuan: 'kg', harga: 7000, jam: 48 },
   { id: 'cuci-setrika-express-1-hari', nama: 'Cuci Setrika Express 1 Hari', satuan: 'kg', harga: 10000, jam: 24 },
   { id: 'setrika', nama: 'Setrika', satuan: 'kg', harga: 5000, jam: 48 },
 ]
