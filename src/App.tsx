@@ -23,6 +23,7 @@ import Status from './pages/Status'
 import DetailPesananPelanggan from './pages/DetailPesananPelanggan'
 import LayananPelanggan from './pages/LayananPelanggan'
 import Profil from './pages/Profil'
+import Chatbot from './components/Chatbot'
 
 function RequireRole({ allowed, children }: { allowed: UserRole[]; children: ReactElement }) {
   const session = getSession()
@@ -37,6 +38,7 @@ export default function App() {
   return (
     <StoreProvider>
       <HashRouter>
+        <Chatbot />
         <Routes>
           <Route path="/" element={<Depan />} />
           <Route path="/masuk" element={<Login />} />
