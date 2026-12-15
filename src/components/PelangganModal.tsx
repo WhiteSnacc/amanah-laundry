@@ -8,12 +8,14 @@ interface PelangganModalProps {
   open: boolean
   awal?: Pelanggan
   onClose: () => void
+  onSimpan?: (pelanggan: Pelanggan) => void
 }
 
 export function PelangganModal({
   open,
   awal,
   onClose,
+  onSimpan,
 }: PelangganModalProps) {
   return (
     <Modal
@@ -21,7 +23,7 @@ export function PelangganModal({
       title={awal ? 'Ubah data pelanggan' : 'Tambah pelanggan'}
       onClose={onClose}
     >
-      <PelangganForm awal={awal} onClose={onClose} />
+      <PelangganForm awal={awal} onClose={onClose} onSimpan={onSimpan} />
     </Modal>
   )
 }
@@ -29,9 +31,11 @@ export function PelangganModal({
 function PelangganForm({
   awal,
   onClose,
+  onSimpan,
 }: {
   awal?: Pelanggan
   onClose: () => void
+  onSimpan?: (pelanggan: Pelanggan) => void
 }) {
   const { pelanggan, simpanPelanggan, toast } = useStore()
 
@@ -94,6 +98,7 @@ function PelangganForm({
     }
 
     simpanPelanggan(awal?.nama ?? null, baru)
+    onSimpan?.(baru)
 
     toast(
       awal

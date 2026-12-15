@@ -139,6 +139,7 @@ function geminiChatPlugin(apiKey: string): Plugin {
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
   return {
+    base: mode === 'production' ? '/amanah-laundry/' : '/',
     plugins: [react(), geminiChatPlugin(env.GEMINI_API_KEY)],
   }
 })

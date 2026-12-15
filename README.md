@@ -6,6 +6,10 @@ This template provides a minimal setup to get React working in Vite with HMR and
 
 Set `GEMINI_API_KEY` in `.env.local` (do not use a `VITE_` prefix). The chat endpoint runs in the Vite development and preview servers so the key stays out of browser assets. A static production host needs an equivalent server-side `/api/chat` endpoint configured with the same environment variable.
 
+## GitHub Pages
+
+The `Deploy to GitHub Pages` workflow builds and deploys the site when changes are pushed to `main`. In repository settings, set **Pages → Build and deployment → Source** to **GitHub Actions**. Add `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` as Actions secrets so the build can connect to Supabase. GitHub Pages is static and does not run the Gemini `/api/chat` server endpoint; deploy that endpoint separately to enable the chatbot there.
+
 Currently, two official plugins are available:
 
 - [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
