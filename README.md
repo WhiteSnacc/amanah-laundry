@@ -1,87 +1,92 @@
-## Link Website
+# AMANAH Laundry
 
-https://whitesnacc.github.io/amanah-laundry/
+Website untuk pelanggan dan pengelola AMANAH Laundry. Pelanggan dapat melihat layanan, membuat pesanan, dan memantau proses cucian. Admin dan karyawan dapat mengelola pesanan, pelanggan, serta layanan. Aplikasi dibuat dengan React, TypeScript, dan Vite, dengan Supabase untuk autentikasi dan penyimpanan data.
 
-# React + TypeScript + Vite
+**Website:** https://whitesnacc.github.io/amanah-laundry/
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+## Penjelasan Aplikasi
 
-## Chatbot
+Aplikasi memiliki halaman publik dan dua portal setelah pengguna masuk:
 
-Set `GEMINI_API_KEY` in `.env.local` (do not use a `VITE_` prefix). The chat endpoint runs in the Vite development and preview servers so the key stays out of browser assets. A static production host needs an equivalent server-side `/api/chat` endpoint configured with the same environment variable.
+- **Portal pelanggan** untuk membuat pesanan laundry, melihat status dan riwayat, serta mengelola profil.
+- **Portal admin dan karyawan** untuk mengelola operasional laundry.
+- **Halaman publik** untuk melihat informasi, lokasi, jam buka, dan daftar harga sebelum mendaftar.
 
-## GitHub Pages
+Rute dan pembatasan akses dikelola di `src/App.tsx`. Data bersama aplikasi dikelola oleh `src/store.tsx`, sedangkan konfigurasi awal layanan dan contoh data ada di `src/data.ts`. Komunikasi dengan Supabase berada di `src/lib/` dan `src/services/`.
 
-The `Deploy to GitHub Pages` workflow builds and deploys the site when changes are pushed to `main`. In repository settings, set **Pages → Build and deployment → Source** to **GitHub Actions**. Add `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` as Actions secrets so the build can connect to Supabase. GitHub Pages is static and does not run the Gemini `/api/chat` server endpoint; deploy that endpoint separately to enable the chatbot there.
+## Fitur dan Fungsionalitas
 
-Currently, two official plugins are available:
+### Pelanggan
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- Mendaftar dan masuk menggunakan nomor telepon serta kata sandi.
+- Melihat daftar layanan, harga, dan estimasi waktu pengerjaan.
+- Membuat pesanan dengan memilih layanan, perkiraan berat, tanggal dan waktu antar, serta catatan.
+- Melihat perkiraan biaya sebelum mengirim pesanan.
+- Memantau status pesanan dan mencari atau menyaring riwayat pesanan.
+- Melihat detail pesanan dan nota.
+- Mengubah informasi profil.
 
-## React Compiler
+### Admin dan karyawan
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- Melihat ringkasan operasional pada dashboard.
+- Mengelola pesanan dan memperbarui status cucian.
+- Mengelola daftar pelanggan.
+- Mengelola layanan dan harga.
+- Melihat nota.
 
-## Expanding the ESLint configuration
+Admin juga memiliki akses ke menu keuangan dan laporan. Menu tersebut tidak tersedia untuk akun karyawan biasa.
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+### Halaman publik dan chatbot
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+- Menampilkan informasi laundry, jam operasional, alamat, kontak, dan layanan.
+- Menyediakan pendaftaran pelanggan dan pemulihan kata sandi.
+- Menyediakan widget chatbot untuk menjawab pertanyaan tentang layanan.
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+Chatbot menggunakan Gemini melalui endpoint server di konfigurasi Vite. Endpoint itu aktif saat development/preview, tetapi tidak berjalan di GitHub Pages karena GitHub Pages hanya melayani file statis. Agar chatbot berfungsi di website live, endpoint perlu dipindahkan ke backend/serverless seperti Supabase Edge Functions dan `GEMINI_API_KEY` disimpan sebagai secret di backend tersebut.
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## Tutorial Penggunaan
 
+### Menjalankan aplikasi secara lokal
+
+1. Pastikan Node.js versi 22 atau lebih baru sudah terpasang.
+2. Salin `.env.example` menjadi `.env.local`.
+3. Isi `VITE_SUPABASE_URL` dan `VITE_SUPABASE_ANON_KEY` dengan konfigurasi proyek Supabase. Isi `GEMINI_API_KEY` jika ingin mencoba chatbot secara lokal.
+4. Jalankan perintah:
+
+   ```bash
+   npm ci
+   npm run dev
+   ```
+
+5. Buka alamat lokal yang ditampilkan Vite di terminal.
+
+Jangan commit `.env.local` atau memasukkan Gemini API key ke variabel berawalan `VITE_`.
+
+### Menggunakan sebagai pelanggan
+
+1. Buka website, lalu pilih **Daftar** untuk membuat akun pelanggan.
+2. Setelah mendaftar, pilih **Masuk**, buka tab **Pelanggan**, lalu masuk menggunakan nomor telepon dan kata sandi.
+3. Pilih **Layanan dan harga** untuk membandingkan pilihan layanan.
+4. Buka **Buat pesanan**, pilih layanan, masukkan perkiraan berat, tanggal dan waktu antar, lalu tambahkan catatan jika diperlukan.
+5. Periksa perkiraan total dan kirim pesanan.
+6. Buka **Status dan riwayat** untuk memantau proses pesanan. Nota dan profil tersedia dari menu pelanggan.
+
+### Menggunakan sebagai admin atau karyawan
+
+1. Masuk melalui tab **Karyawan** dengan akun yang telah disediakan pengelola.
+2. Gunakan menu **Pesanan** untuk memeriksa dan memperbarui pesanan.
+3. Gunakan **Pelanggan** dan **Layanan dan harga** untuk mengelola data operasional.
+4. Admin dapat membuka **Keuangan** dan **Laporan**; akses ini tidak tersedia bagi karyawan biasa.
+5. Pilih tombol keluar pada bagian profil menu untuk mengakhiri sesi.
+
+## Pengembangan dan Deployment
+
+Perintah yang tersedia:
+
+```bash
+npm run dev      # Menjalankan server development
+npm run build    # Memeriksa TypeScript dan membangun folder dist/
+npm run preview  # Meninjau hasil build secara lokal
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
-
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
-```
+Workflow `.github/workflows/deploy.yml` membangun dan menerbitkan folder `dist/` ke GitHub Pages saat ada perubahan pada branch `main`. Atur **Settings → Pages → Build and deployment → Source** ke **GitHub Actions**, lalu tambahkan `VITE_SUPABASE_URL` dan `VITE_SUPABASE_ANON_KEY` sebagai Actions secrets agar build dapat terhubung ke Supabase.
