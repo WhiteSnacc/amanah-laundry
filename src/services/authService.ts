@@ -12,8 +12,13 @@ export interface UserSession {
 const SESSION_KEY = 'amanah_user_session'
 
 function toEmail(identitas: string, isKaryawan: boolean): string {
-  const clean = identitas.trim().toLowerCase().replace(/\s+/g, '')
-  return isKaryawan ? `${clean}@karyawan.amanah.id` : `${clean}@pelanggan.amanah.id`
+  const clean = identitas.trim().toLowerCase().replace(/[\s-]+/g, '')
+  if (isKaryawan) {
+    return `${clean}@karyawan.amanah.id`
+  }
+  // Normalisasi +62 atau 62 menjadi 0 agar "0818..." dan "+62818..." dianggap akun yang sama
+  const normalizedHp = clean.replace(/^(\+62|62)/, '0')
+  return `p${normalizedHp}@amanah-laundry.com`
 }
 
 export function getSession(): UserSession | null {

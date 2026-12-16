@@ -4,9 +4,11 @@ import { Lock, Phone, User } from 'lucide-react'
 import { AuthLayout, Field, PasswordInput } from '../components/ui'
 import { hpValid } from '../utils'
 import { loginAkun } from '../services/authService'
+import { useStore } from '../store'
 
 export default function Login() {
   const navigate = useNavigate()
+  const { sinkronProfilSesi } = useStore()
   const [karyawan, setKaryawan] = useState(true)
   const [identitas, setIdentitas] = useState('')
   const [sandi, setSandi] = useState('')
@@ -32,9 +34,11 @@ export default function Login() {
     setErr({})
     try {
       const session = await loginAkun(identitas, sandi, karyawan)
+      sinkronProfilSesi()
       navigate(session.role === 'pelanggan' ? '/beranda' : '/dashboard')
-    } catch (error: any) {
-      setErr({ auth: error.message || 'Gagal masuk. Periksa kembali data Anda.' })
+    } catch (error: unknown) {
+      const msg = error instanceof Error ? error.message : 'Gagal masuk. Periksa kembali data Anda.'
+      setErr({ auth: msg })
     } finally {
       setLoading(false)
     }
