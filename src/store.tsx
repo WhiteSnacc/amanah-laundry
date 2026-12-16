@@ -3,6 +3,7 @@ import { createContext, useCallback, useContext, useEffect, useState, type React
 import { CircleAlert, CircleCheck } from 'lucide-react'
 import { layananAwal, orderAwal, pelangganAwal, profilAwal, type Layanan, type Order, type Pelanggan, type Profil } from './data'
 import { tglPendek } from './utils'
+import { getSession } from './services/authService'
 import { deleteOrder, getOrders, insertOrder, patchOrder } from './services/orderService'
 import { deleteService, getServices, upsertService, getCustomers, insertCustomer, updateCustomerByName } from './services/serviceCatalog'
 
@@ -14,6 +15,7 @@ interface Store {
   layanan: Layanan[]
   pelanggan: Pelanggan[]
   profil: Profil
+  sinkronProfilSesi: () => void
   tambahPesanan: (p: PesananBaru) => Order
   ubahPesanan: (id: string, patch: Partial<Order>) => void
   hapusPesanan: (id: string) => void
@@ -34,11 +36,24 @@ export function useStore() {
 
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'layanan'
 
+function ambilProfilDariSesi(): Profil {
+  const session = getSession()
+  if (session?.role === 'pelanggan') {
+    return {
+      nama: session.nama,
+      hp: session.hp ?? '',
+      email: '',
+      alamat: '',
+    }
+  }
+  return profilAwal
+}
+
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [orders, setOrders] = useState<Order[]>(orderAwal)
   const [layanan, setLayanan] = useState<Layanan[]>(layananAwal)
   const [pelanggan, setPelanggan] = useState<Pelanggan[]>(pelangganAwal)
-  const [profil, setProfil] = useState<Profil>(profilAwal)
+  const [profil, setProfil] = useState<Profil>(ambilProfilDariSesi)
   const [toasts, setToasts] = useState<{ id: number; msg: string; tone: Tone }[]>([])
 
   const toast = useCallback((msg: string, tone: Tone = 'ok') => {
@@ -47,15 +62,50 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setTimeout(() => setToasts(t => t.filter(x => x.id !== id)), 3500)
   }, [])
 
+  const sinkronProfilSesi = useCallback(() => {
+    const sesiProfil = ambilProfilDariSesi()
+    setProfil(prev => {
+      const tercatat = pelanggan.find(c => c.nama.toLowerCase() === sesiProfil.nama.toLowerCase())
+      return {
+        ...sesiProfil,
+        alamat: tercatat?.alamat && tercatat.alamat !== '-' ? tercatat.alamat : prev.nama === sesiProfil.nama ? prev.alamat : '',
+      }
+    })
+  }, [pelanggan])
+
   useEffect(() => {
     Promise.all([getOrders(), getServices(), getCustomers()])
       .then(([dbOrders, dbServices, dbCustomers]) => {
         if (dbOrders.length) setOrders(dbOrders)
         if (dbServices.length) setLayanan(dbServices)
-        if (dbCustomers.length) setPelanggan(dbCustomers)
+        if (dbCustomers.length) {
+          setPelanggan(dbCustomers)
+          const session = getSession()
+          if (session?.role === 'pelanggan') {
+            const tercatat = dbCustomers.find(c => c.nama.toLowerCase() === session.nama.toLowerCase())
+            if (tercatat) {
+              setProfil(prev => ({
+                ...prev,
+                nama: session.nama,
+                hp: session.hp ?? tercatat.hp ?? prev.hp,
+                alamat: tercatat.alamat && tercatat.alamat !== '-' ? tercatat.alamat : prev.alamat,
+              }))
+            }
+          }
+        }
       })
       .catch(err => console.error('Gagal memuat data Supabase:', err))
   }, [])
+
+  useEffect(() => {
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === 'amanah_user_session') {
+        sinkronProfilSesi()
+      }
+    }
+    window.addEventListener('storage', onStorage)
+    return () => window.removeEventListener('storage', onStorage)
+  }, [sinkronProfilSesi])
 
   const tambahPesanan: Store['tambahPesanan'] = p => {
     const ada = pelanggan.find(c => c.nama.toLowerCase() === p.nama.trim().toLowerCase())
@@ -76,7 +126,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
     if (!ada) {
       const bergabung = new Date().toLocaleDateString('id-ID', { month: 'short', year: 'numeric' })
-      const custBaru = { nama, hp: baru.hp, alamat: '-', bergabung }
+      const custBaru = { nama, hp: baru.hp, alamat: profil.alamat || '-', bergabung }
       setPelanggan(c => [...c, custBaru])
       insertCustomer(custBaru).catch(() => {})
     }
@@ -123,6 +173,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     pelanggan,
     profil,
     toast,
+    sinkronProfilSesi,
     tambahPesanan,
     simpanLayanan,
     simpanProfil,
